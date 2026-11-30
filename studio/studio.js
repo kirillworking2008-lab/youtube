@@ -5,18 +5,41 @@
   const vctx = view.getContext("2d");
   const fctx = full.getContext("2d");
 
-  const HIP_X = 318, HIP_Y = 620;
+  const HIP_X = 318, HIP_Y = 630;
 
   const PARTS = [
-    { id: "legL", parent: "hip", src: "assets/leg_l.png", imgX: 170, imgY: 575, px: 250, py: 625, label: "нога Л" },
-    { id: "legR", parent: "hip", src: "assets/leg_r.png", imgX: 305, imgY: 575, px: 385, py: 625, label: "нога П" },
-    { id: "torso", parent: "hip", src: "assets/torso.png", imgX: 168, imgY: 280, px: 318, py: 620, label: "торс" },
-    { id: "armL", parent: "torso", src: "assets/arm_l.png", imgX: 0, imgY: 300, px: 198, py: 425, label: "рука Л" },
-    { id: "armR", parent: "torso", src: "assets/arm_r.png", imgX: 406, imgY: 300, px: 440, py: 425, label: "рука П" },
-    { id: "head", parent: "torso", src: "assets/head.png", imgX: 178, imgY: 0, px: 318, py: 318, label: "голова" },
+    { id: "thighR", parent: "hip", src: "assets/thigh_r.png", imgX: 315, imgY: 595, px: 388, py: 640, label: "бедро П" },
+    { id: "shinR", parent: "thighR", src: "assets/shin_r.png", imgX: 320, imgY: 755, px: 392, py: 790, label: "голень П" },
+    { id: "footR", parent: "shinR", src: "assets/foot_r.png", imgX: 315, imgY: 845, px: 400, py: 875, label: "стопа П" },
+    { id: "thighL", parent: "hip", src: "assets/thigh_l.png", imgX: 170, imgY: 595, px: 250, py: 640, label: "бедро Л" },
+    { id: "shinL", parent: "thighL", src: "assets/shin_l.png", imgX: 175, imgY: 755, px: 248, py: 790, label: "голень Л" },
+    { id: "footL", parent: "shinL", src: "assets/foot_l.png", imgX: 155, imgY: 845, px: 240, py: 875, label: "стопа Л" },
+    { id: "torso", parent: "hip", src: "assets/torso.png", imgX: 193, imgY: 285, px: 318, py: 630, label: "торс" },
+    { id: "neck", parent: "torso", src: null, imgX: 0, imgY: 0, px: 318, py: 340, label: "шея" },
+    { id: "uarmR", parent: "torso", src: "assets/uarm_r.png", imgX: 345, imgY: 360, px: 428, py: 430, label: "плечо П" },
+    { id: "farmR", parent: "uarmR", src: "assets/farm_r.png", imgX: 455, imgY: 475, px: 540, py: 510, label: "локоть П" },
+    { id: "handR", parent: "farmR", src: "assets/hand_r.png", imgX: 511, imgY: 375, px: 568, py: 445, label: "кисть П" },
+    { id: "thumbR", parent: "handR", src: "assets/thumb_r.png", imgX: 521, imgY: 320, px: 565, py: 400, label: "бол. палец П" },
+    { id: "uarmL", parent: "torso", src: "assets/uarm_l.png", imgX: 115, imgY: 360, px: 210, py: 430, label: "плечо Л" },
+    { id: "farmL", parent: "uarmL", src: "assets/farm_l.png", imgX: 20, imgY: 475, px: 100, py: 510, label: "локоть Л" },
+    { id: "handL", parent: "farmL", src: "assets/hand_l.png", imgX: 0, imgY: 375, px: 70, py: 445, label: "кисть Л" },
+    { id: "thumbL", parent: "handL", src: "assets/thumb_l.png", imgX: 30, imgY: 320, px: 72, py: 400, label: "бол. палец Л" },
+    { id: "head", parent: "neck", src: "assets/head.png", imgX: 178, imgY: 0, px: 318, py: 318, label: "голова" },
   ];
-  const DRAW = ["legL", "legR", "torso", "armL", "armR", "head"];
-  const JOINTS = ["hip", "torso", "head", "armL", "armR", "legL", "legR"];
+  const DRAW = [
+    "thighR", "shinR", "footR", "thighL", "shinL", "footL",
+    "uarmR", "farmR", "handR", "thumbR",
+    "torso",
+    "uarmL", "farmL", "handL", "thumbL",
+    "head",
+  ];
+  const JOINTS = [
+    "hip", "torso", "neck", "head",
+    "uarmL", "farmL", "handL", "thumbL",
+    "uarmR", "farmR", "handR", "thumbR",
+    "thighL", "shinL", "footL",
+    "thighR", "shinR", "footR",
+  ];
 
   const bones = {
     hip: { id: "hip", parent: null, angle: 0, px: HIP_X, py: HIP_Y, label: "таз" },
@@ -214,7 +237,7 @@
   }
 
   function hit(mx, my) {
-    let best = null, bestD = 28;
+    let best = null, bestD = 22;
     JOINTS.forEach((id) => {
       const w = worldOf(id);
       const d = Math.hypot(mx - w.x, my - w.y);
@@ -457,6 +480,7 @@
     }
     await Promise.all(
       PARTS.map(async (p) => {
+        if (!p.src) return;
         const im = await loadImg(p.src);
         bones[p.id].img = keyMagenta(im);
       })
