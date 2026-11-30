@@ -22,7 +22,7 @@
         <button id="btnClose" class="btn ghost">✕</button>
       </div>
       <div class="meta" id="timeLabel">0:00.00</div>
-      <p class="hint">1080×1920 · 30 fps</p>
+      <p class="hint">1080×1920 · 12 к/с</p>
 
       <div class="panel">
         <h2>Поза</h2>
@@ -30,7 +30,11 @@
           <button id="btnReset" class="btn">Сброс</button>
           <button id="btnHideBones" class="btn active">Кости</button>
         </div>
-        <p class="hint">Новая рука: плечо → локоть → кисть (3 пальца одним куском). Тащи точку — гнётся. Таз — ходишь. Ползунок внизу меняет кадр — кости едут между ключами.</p>
+        <div class="row">
+          <button id="btnFlip" class="btn">Отразить</button>
+        </div>
+        <p class="sel" id="selLabel">кость: —</p>
+        <p class="hint">12 кадров = 1 секунда. Тапни кость → Отразить (зеркало). Тащи точку — гнётся. Ползунок внизу меняет кадр.</p>
         <label class="check"><input type="checkbox" id="autoKey" checked /> Автоключ</label>
         <label>Масштаб <input type="range" id="scale" min="0.35" max="1.4" step="0.01" value="0.78" /></label>
       </div>
@@ -54,7 +58,7 @@
         <h2>Как</h2>
         <ol class="howto">
           <li>Поставь позу → <b>+ ключ</b></li>
-          <li>Ползунок вперёд на 8–20 кадров</li>
+          <li>Ползунок вперёд на 4–12 кадров</li>
           <li>Новая поза → ещё ключ</li>
           <li>Проигрывай, потом экспорт</li>
         </ol>

@@ -75,6 +75,7 @@ input[type="range"], input[type="number"] { width: 100%; }
 .keychip { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .keychip:hover { color: var(--accent); }
 .status { color: var(--muted); font-size: 12px; min-height: 1.4em; padding: 4px 2px 16px; }
+.sel { margin: 6px 0 0; color: var(--accent); font-size: 13px; }
 
 footer {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 18;

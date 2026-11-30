@@ -1,5 +1,5 @@
 (() => {
-  const W = 1080, H = 1920, FPS = 30;
+  const W = 1080, H = 1920, FPS = 12;
   const view = document.getElementById("view");
   const full = document.getElementById("full");
   const vctx = view.getContext("2d");
@@ -40,10 +40,10 @@
   ];
 
   const bones = {
-    hip: { id: "hip", parent: null, angle: 0, px: HIP_X, py: HIP_Y, label: "таз" },
+    hip: { id: "hip", parent: null, angle: 0, px: HIP_X, py: HIP_Y, label: "таз", flip: 1 },
   };
   PARTS.forEach((p) => {
-    bones[p.id] = { ...p, angle: p.rest || 0, img: null };
+    bones[p.id] = { ...p, angle: p.rest || 0, img: null, flip: 1 };
   });
 
   let rootX = 520, rootY = 1284, scale = 0.78;
@@ -53,6 +53,7 @@
   let drag = null;
   let lastTs = 0;
   let ready = false;
+  let selected = null;
 
   function keyMagenta(img) {
     const c = document.createElement("canvas");
@@ -83,9 +84,15 @@
     PARTS.forEach((p) => (a[p.id] = bones[p.id].angle));
     return a;
   }
-  function loadAngles(a) {
+  function dumpFlips() {
+    const fl = {};
+    JOINTS.forEach((id) => (fl[id] = bones[id].flip || 1));
+    return fl;
+  }
+  function loadAngles(a, fl) {
     JOINTS.forEach((id) => {
-      if (a[id] != null) bones[id].angle = a[id];
+      if (a && a[id] != null) bones[id].angle = a[id];
+      if (fl && fl[id] != null) bones[id].flip = fl[id];
     });
   }
   function shortest(a, b) {
@@ -106,14 +113,14 @@
     const sorted = keys.slice().sort((p, q) => p.f - q.f);
     const first = sorted[0], last = sorted[sorted.length - 1];
     if (f <= first.f) {
-      loadAngles(first.a);
+      loadAngles(first.a, first.fl);
       rootX = first.x;
       rootY = first.y;
       scale = first.s;
       return;
     }
     if (f >= last.f) {
-      loadAngles(last.a);
+      loadAngles(last.a, last.fl);
       rootX = last.x;
       rootY = last.y;
       scale = last.s;
@@ -126,6 +133,9 @@
     const e = t * t * (3 - 2 * t);
     JOINTS.forEach((id) => {
       bones[id].angle = lerpAng(A.a[id] || 0, B.a[id] || 0, e);
+      const fa = (A.fl && A.fl[id]) || 1;
+      const fb = (B.fl && B.fl[id]) || 1;
+      bones[id].flip = t < 0.5 ? fa : fb;
     });
     rootX = lerp(A.x, B.x, e);
     rootY = lerp(A.y, B.y, e);
@@ -153,7 +163,7 @@
     fctx.save();
     fctx.translate(w.x, w.y);
     fctx.rotate(w.a);
-    fctx.scale(scale, scale);
+    fctx.scale(scale * (b.flip || 1), scale);
     fctx.drawImage(b.img, -lpX, -lpY);
     fctx.restore();
   }
@@ -177,11 +187,12 @@
     JOINTS.forEach((id) => {
       const w = worldOf(id);
       fctx.beginPath();
-      fctx.arc(w.x, w.y, id === "hip" ? 16 : 12, 0, Math.PI * 2);
-      fctx.fillStyle = id === "hip" ? "#f0b429" : "#fff";
+      const rad = id === selected ? 18 : id === "hip" ? 16 : 12;
+      fctx.arc(w.x, w.y, rad, 0, Math.PI * 2);
+      fctx.fillStyle = id === selected ? "#f0b429" : id === "hip" ? "#f0b429" : "#fff";
       fctx.fill();
-      fctx.strokeStyle = "#1b140e";
-      fctx.lineWidth = 2;
+      fctx.strokeStyle = id === selected ? "#fff" : "#1b140e";
+      fctx.lineWidth = id === selected ? 3 : 2;
       fctx.stroke();
     });
     fctx.restore();
@@ -222,11 +233,16 @@
       .map((k) => `<div class="tick" style="left:${(k.f / totalFrames()) * 100}%"></div>`)
       .join("");
     document.getElementById("btnHideBones").classList.toggle("active", showBones);
+    const lab = document.getElementById("selLabel");
+    if (lab) {
+      const b = selected && bones[selected];
+      lab.textContent = b ? "кость: " + (b.label || selected) + (b.flip === -1 ? " · зеркало" : "") : "кость: —";
+    }
   }
 
   function addKey() {
     keys = keys.filter((k) => k.f !== frame);
-    keys.push({ f: frame, x: rootX, y: rootY, s: scale, a: dumpAngles() });
+    keys.push({ f: frame, x: rootX, y: rootY, s: scale, a: dumpAngles(), fl: dumpFlips() });
     refreshUi();
     setStatus("ключ " + frame);
   }
@@ -266,8 +282,10 @@
     const p = canvasPos(ev);
     const id = hit(p.x, p.y);
     if (!id) return;
+    selected = id;
     drag = { id, x: p.x, y: p.y };
     playing = false;
+    refreshUi();
   });
   view.addEventListener("pointermove", (ev) => {
     if (!drag) return;
@@ -316,13 +334,27 @@
     refreshUi();
   };
   document.getElementById("btnReset").onclick = () => {
-    JOINTS.forEach((id) => (bones[id].angle = bones[id].rest || 0));
+    JOINTS.forEach((id) => {
+      bones[id].angle = bones[id].rest || 0;
+      bones[id].flip = 1;
+    });
     rootX = 520;
     rootY = 1284;
     scale = 0.78;
     maybeAuto();
     refreshUi();
     render();
+  };
+  document.getElementById("btnFlip").onclick = () => {
+    if (!selected) {
+      setStatus("сначала тапни кость");
+      return;
+    }
+    bones[selected].flip = (bones[selected].flip || 1) * -1;
+    maybeAuto();
+    refreshUi();
+    render();
+    setStatus((bones[selected].label || selected) + (bones[selected].flip === -1 ? " зеркало" : " обычная"));
   };
   document.getElementById("btnHideBones").onclick = () => {
     showBones = !showBones;
@@ -457,6 +489,7 @@
     if (e.key === "ArrowRight") document.getElementById("btnNext").click();
     if (e.key === "ArrowLeft") document.getElementById("btnPrev").click();
     if (e.key === "m" || e.key === "ь") setMenu(!document.body.classList.contains("menu-open"));
+    if (e.key === "f" || e.key === "а") document.getElementById("btnFlip").click();
   });
 
   function tick(ts) {
@@ -478,7 +511,10 @@
   }
 
   function poseHang() {
-    JOINTS.forEach((id) => (bones[id].angle = 0));
+    JOINTS.forEach((id) => {
+      bones[id].angle = 0;
+      bones[id].flip = 1;
+    });
     rootX = 520;
     rootY = 1284;
     scale = 0.78;
@@ -506,18 +542,18 @@
     );
     ready = true;
     poseHang();
-    const hang = { f: 0, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    const hang = { f: 0, x: rootX, y: rootY, s: scale, a: dumpAngles(), fl: dumpFlips() };
     poseWave(-2.15, 0.3, -0.1);
-    const up = { f: 18, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    const up = { f: 7, x: rootX, y: rootY, s: scale, a: dumpAngles(), fl: dumpFlips() };
     poseWave(-2.55, -0.15, 0.2);
-    const up2 = { f: 30, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    const up2 = { f: 12, x: rootX, y: rootY, s: scale, a: dumpAngles(), fl: dumpFlips() };
     poseHang();
-    const back = { f: 48, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    const back = { f: 19, x: rootX, y: rootY, s: scale, a: dumpAngles(), fl: dumpFlips() };
     keys = [hang, up, up2, back];
     frame = 0;
     applyFrame(0);
     refreshUi();
-    setStatus("меню слева · ползунок внизу двигает кости");
+    setStatus("12 к/с · тапни кость и Отразить");
     requestAnimationFrame(tick);
   }
   boot();
