@@ -16,33 +16,25 @@
     { id: "footL", parent: "shinL", src: "assets/foot_l.png", imgX: 155, imgY: 845, px: 240, py: 875, label: "стопа Л" },
     { id: "torso", parent: "hip", src: "assets/torso.png", imgX: 193, imgY: 285, px: 318, py: 630, label: "торс" },
     { id: "neck", parent: "torso", src: null, imgX: 0, imgY: 0, px: 318, py: 340, label: "шея" },
-    { id: "uarmR", parent: "torso", src: "assets/uarm_r.png", imgX: 416, imgY: 407, px: 430, py: 428, label: "плечо П" },
-    { id: "farmR", parent: "uarmR", src: "assets/farm_r.png", imgX: 508, imgY: 413, px: 516, py: 428, label: "локоть П" },
-    { id: "handR", parent: "farmR", src: "assets/hand_r.png", imgX: 582, imgY: 403, px: 588, py: 428, label: "кисть П" },
-    { id: "f1R", parent: "handR", src: "assets/finger_r.png", imgX: 615, imgY: 403, px: 620, py: 412, label: "палец 1 П" },
-    { id: "f2R", parent: "handR", src: "assets/finger_r.png", imgX: 617, imgY: 419, px: 622, py: 428, label: "палец 2 П" },
-    { id: "f3R", parent: "handR", src: "assets/finger_r.png", imgX: 615, imgY: 435, px: 620, py: 444, label: "палец 3 П" },
-    { id: "thumbR", parent: "handR", src: "assets/thumb_r.png", imgX: 590, imgY: 426, px: 598, py: 448, rest: -0.35, label: "бол. палец П" },
-    { id: "uarmL", parent: "torso", src: "assets/uarm_l.png", imgX: 122, imgY: 411, px: 208, py: 428, label: "плечо Л" },
-    { id: "farmL", parent: "uarmL", src: "assets/farm_l.png", imgX: 50, imgY: 414, px: 122, py: 428, label: "локоть Л" },
-    { id: "handL", parent: "farmL", src: "assets/hand_l.png", imgX: 4, imgY: 404, px: 50, py: 428, label: "кисть Л" },
-    { id: "f1L", parent: "handL", src: "assets/finger_l.png", imgX: -18, imgY: 403, px: 18, py: 412, label: "палец 1 Л" },
-    { id: "f2L", parent: "handL", src: "assets/finger_l.png", imgX: -20, imgY: 419, px: 16, py: 428, label: "палец 2 Л" },
-    { id: "f3L", parent: "handL", src: "assets/finger_l.png", imgX: -18, imgY: 435, px: 18, py: 444, label: "палец 3 Л" },
-    { id: "thumbL", parent: "handL", src: "assets/thumb_l.png", imgX: 10, imgY: 428, px: 42, py: 448, rest: 0.35, label: "бол. палец Л" },
+    { id: "uarmL", parent: "torso", src: "assets/arm_u_l.png", imgX: 141, imgY: 420, px: 208, py: 428, label: "плечо Л" },
+    { id: "farmL", parent: "uarmL", src: "assets/arm_f_l.png", imgX: 140, imgY: 509, px: 169, py: 515, label: "локоть Л" },
+    { id: "handL", parent: "farmL", src: "assets/arm_h_l.png", imgX: 149, imgY: 589, px: 178, py: 596, label: "кисть Л" },
+    { id: "uarmR", parent: "torso", src: "assets/arm_u_r.png", imgX: 408, imgY: 420, px: 430, py: 428, label: "плечо П" },
+    { id: "farmR", parent: "uarmR", src: "assets/arm_f_r.png", imgX: 424, imgY: 509, px: 469, py: 515, label: "локоть П" },
+    { id: "handR", parent: "farmR", src: "assets/arm_h_r.png", imgX: 408, imgY: 589, px: 460, py: 596, label: "кисть П" },
     { id: "head", parent: "neck", src: "assets/head.png", imgX: 178, imgY: 0, px: 318, py: 318, label: "голова" },
   ];
   const DRAW = [
     "thighR", "shinR", "footR", "thighL", "shinL", "footL",
-    "uarmR", "farmR", "handR", "f1R", "f2R", "f3R", "thumbR",
+    "uarmL", "farmL", "handL",
     "torso",
-    "uarmL", "farmL", "handL", "f1L", "f2L", "f3L", "thumbL",
+    "uarmR", "farmR", "handR",
     "head",
   ];
   const JOINTS = [
     "hip", "torso", "neck", "head",
-    "uarmL", "farmL", "handL", "f1L", "f2L", "f3L", "thumbL",
-    "uarmR", "farmR", "handR", "f1R", "f2R", "f3R", "thumbR",
+    "uarmL", "farmL", "handL",
+    "uarmR", "farmR", "handR",
     "thighL", "shinL", "footL",
     "thighR", "shinR", "footR",
   ];
@@ -54,7 +46,7 @@
     bones[p.id] = { ...p, angle: p.rest || 0, img: null };
   });
 
-  let rootX = 520, rootY = 1280, scale = 0.78;
+  let rootX = 520, rootY = 1284, scale = 0.78;
   let frame = 0, duration = 8, playing = false, showBones = true;
   let keys = [];
   let bgImg = null;
@@ -71,7 +63,7 @@
     const d = x.getImageData(0, 0, c.width, c.height);
     const a = d.data;
     for (let i = 0; i < a.length; i += 4) {
-      if (a[i] > 190 && a[i + 2] > 190 && a[i + 1] < 110) a[i + 3] = 0;
+      if (a[i] > 200 && a[i + 2] > 200 && a[i + 1] < 100) a[i + 3] = 0;
     }
     x.putImageData(d, 0, 0);
     return c;
@@ -130,7 +122,7 @@
     let i = 0;
     while (sorted[i + 1].f < f) i++;
     const A = sorted[i], B = sorted[i + 1];
-    const t = (f - A.f) / (B.f - A.f);
+    const t = (f - A.f) / Math.max(1, B.f - A.f);
     const e = t * t * (3 - 2 * t);
     JOINTS.forEach((id) => {
       bones[id].angle = lerpAng(A.a[id] || 0, B.a[id] || 0, e);
@@ -174,8 +166,8 @@
       if (b.parent) {
         const p = worldOf(b.parent);
         const w = worldOf(id);
-        fctx.strokeStyle = "rgba(240,180,41,0.9)";
-        fctx.lineWidth = 3;
+        fctx.strokeStyle = "rgba(240,180,41,0.95)";
+        fctx.lineWidth = 5;
         fctx.beginPath();
         fctx.moveTo(p.x, p.y);
         fctx.lineTo(w.x, w.y);
@@ -185,7 +177,7 @@
     JOINTS.forEach((id) => {
       const w = worldOf(id);
       fctx.beginPath();
-      fctx.arc(w.x, w.y, id === "hip" ? 13 : 9, 0, Math.PI * 2);
+      fctx.arc(w.x, w.y, id === "hip" ? 16 : 12, 0, Math.PI * 2);
       fctx.fillStyle = id === "hip" ? "#f0b429" : "#fff";
       fctx.fill();
       fctx.strokeStyle = "#1b140e";
@@ -243,7 +235,7 @@
   }
 
   function hit(mx, my) {
-    let best = null, bestD = 22;
+    let best = null, bestD = 56;
     JOINTS.forEach((id) => {
       const w = worldOf(id);
       const d = Math.hypot(mx - w.x, my - w.y);
@@ -261,6 +253,13 @@
       y: ((ev.clientY - r.top) / r.height) * H,
     };
   }
+
+  function setMenu(open) {
+    document.body.classList.toggle("menu-open", open);
+  }
+  document.getElementById("btnMenu").onclick = () => setMenu(true);
+  document.getElementById("btnClose").onclick = () => setMenu(false);
+  document.getElementById("scrim").onclick = () => setMenu(false);
 
   view.addEventListener("pointerdown", (ev) => {
     view.setPointerCapture(ev.pointerId);
@@ -319,7 +318,7 @@
   document.getElementById("btnReset").onclick = () => {
     JOINTS.forEach((id) => (bones[id].angle = bones[id].rest || 0));
     rootX = 520;
-    rootY = 1280;
+    rootY = 1284;
     scale = 0.78;
     maybeAuto();
     refreshUi();
@@ -457,6 +456,7 @@
     if (e.key === "k" || e.key === "к") addKey();
     if (e.key === "ArrowRight") document.getElementById("btnNext").click();
     if (e.key === "ArrowLeft") document.getElementById("btnPrev").click();
+    if (e.key === "m" || e.key === "ь") setMenu(!document.body.classList.contains("menu-open"));
   });
 
   function tick(ts) {
@@ -477,6 +477,19 @@
     requestAnimationFrame(tick);
   }
 
+  function poseHang() {
+    JOINTS.forEach((id) => (bones[id].angle = 0));
+    rootX = 520;
+    rootY = 1284;
+    scale = 0.78;
+  }
+  function poseWave(lift, bend, flick) {
+    poseHang();
+    bones.uarmR.angle = lift;
+    bones.farmR.angle = bend;
+    bones.handR.angle = flick;
+  }
+
   async function boot() {
     setStatus("гружу твоего Рони…");
     try {
@@ -492,10 +505,19 @@
       })
     );
     ready = true;
-    keys = [{ f: 0, x: rootX, y: rootY, s: scale, a: dumpAngles() }];
+    poseHang();
+    const hang = { f: 0, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    poseWave(-2.15, 0.3, -0.1);
+    const up = { f: 18, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    poseWave(-2.55, -0.15, 0.2);
+    const up2 = { f: 30, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    poseHang();
+    const back = { f: 48, x: rootX, y: rootY, s: scale, a: dumpAngles() };
+    keys = [hang, up, up2, back];
+    frame = 0;
     applyFrame(0);
     refreshUi();
-    setStatus("это вчерашний Рони. тащи жёлтые точки.");
+    setStatus("меню слева · ползунок внизу двигает кости");
     requestAnimationFrame(tick);
   }
   boot();
