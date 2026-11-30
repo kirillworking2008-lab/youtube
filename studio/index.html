@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roni Studio</title>
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="brand">RONI STUDIO</div>
+      <div class="meta">
+        <span id="timeLabel">0:00.00</span>
+        <span class="dot">·</span>
+        <span>1080×1920 · 30 fps</span>
+      </div>
+      <div class="header-actions">
+        <label class="btn ghost">Фон<input type="file" id="bgFile" accept="image/*" hidden /></label>
+        <button id="btnSave" class="btn ghost">JSON</button>
+        <label class="btn ghost">Открыть<input type="file" id="projFile" accept="application/json" hidden /></label>
+        <button id="btnExport" class="btn primary">Экспорт MP4</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="stage-wrap">
+        <canvas id="view" width="540" height="960"></canvas>
+        <canvas id="full" width="1080" height="1920"></canvas>
+      </section>
+
+      <aside>
+        <div class="panel">
+          <h2>Поза</h2>
+          <div class="row">
+            <button id="btnReset" class="btn">Лайк</button>
+            <button id="btnHideBones" class="btn">Кости</button>
+          </div>
+          <p class="hint">Это тот же Рони с лайками, не каляка. Тащи точку — крутится часть. Таз — ходишь по комнате.</p>
+          <label class="check"><input type="checkbox" id="autoKey" checked /> Автоключ</label>
+          <label>Масштаб <input type="range" id="scale" min="0.35" max="1.4" step="0.01" value="0.72" /></label>
+        </div>
+        <div class="panel">
+          <h2>Лента</h2>
+          <div class="row">
+            <button id="btnPrev" class="btn">−1к</button>
+            <button id="btnPlay" class="btn primary">▶</button>
+            <button id="btnNext" class="btn">+1к</button>
+          </div>
+          <div class="row">
+            <button id="btnKey" class="btn">+ ключ</button>
+            <button id="btnDelKey" class="btn danger">удалить</button>
+          </div>
+          <label>Длина, сек <input type="number" id="duration" min="1" max="60" value="8" /></label>
+          <div id="keysList" class="keys"></div>
+        </div>
+        <div class="panel">
+          <h2>Как</h2>
+          <ol class="howto">
+            <li>Поставь позу → <b>+ ключ</b></li>
+            <li>Ползунок вперёд на 8–20 кадров</li>
+            <li>Новая поза → ещё ключ</li>
+            <li>Проигрывай, потом экспорт</li>
+          </ol>
+          <p class="hint">Не надо 30 ключей в секунду. Между ключами само докрутит.</p>
+        </div>
+        <div id="status" class="status"></div>
+      </aside>
+    </main>
+
+    <footer>
+      <input type="range" id="scrub" min="0" max="239" value="0" />
+      <div id="ticks"></div>
+    </footer>
+  </div>
+  <script src="studio.js"></script>
+</body>
+</html>
