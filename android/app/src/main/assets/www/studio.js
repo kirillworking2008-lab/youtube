@@ -168,6 +168,65 @@
     fctx.restore();
   }
 
+  const CAPS = [
+    { id: "farmL", color: "#f8c890", r: 16 },
+    { id: "farmR", color: "#f8c890", r: 16 },
+    { id: "handL", color: "#f8c890", r: 13 },
+    { id: "handR", color: "#f8c890", r: 13 },
+    { id: "shinL", color: "#5c6b38", r: 15 },
+    { id: "shinR", color: "#5c6b38", r: 15 },
+  ];
+  function drawJointCaps() {
+    CAPS.forEach((c) => {
+      const w = worldOf(c.id);
+      const r = c.r * scale;
+      fctx.beginPath();
+      fctx.arc(w.x, w.y, r, 0, Math.PI * 2);
+      fctx.fillStyle = c.color;
+      fctx.fill();
+      fctx.lineWidth = Math.max(2, 3.2 * scale);
+      fctx.strokeStyle = "#120e0c";
+      fctx.stroke();
+    });
+  }
+
+  function boneLen(a, b) {
+    return Math.hypot(bones[b].px - bones[a].px, bones[b].py - bones[a].py) * scale;
+  }
+  function bindDir(a, b) {
+    return Math.atan2(bones[b].py - bones[a].py, bones[b].px - bones[a].px);
+  }
+  const IK = {
+    handL: { a: "uarmL", b: "farmL", sign: 1 },
+    handR: { a: "uarmR", b: "farmR", sign: -1 },
+    footL: { a: "thighL", b: "shinL", sign: 1 },
+    footR: { a: "thighR", b: "shinR", sign: -1 },
+  };
+  function ikTo(endId, tx, ty) {
+    const ch = IK[endId];
+    if (!ch) return;
+    const sh = worldOf(ch.a);
+    const L1 = boneLen(ch.a, ch.b);
+    const L2 = boneLen(ch.b, endId);
+    let dx = tx - sh.x, dy = ty - sh.y;
+    let D = Math.hypot(dx, dy);
+    const maxD = L1 + L2 - 2;
+    const minD = Math.abs(L1 - L2) + 8;
+    if (D < 1e-3) return;
+    if (D > maxD) { dx *= maxD / D; dy *= maxD / D; D = maxD; }
+    if (D < minD) { dx *= minD / D; dy *= minD / D; D = minD; }
+    const angT = Math.atan2(dy, dx);
+    let cosA = (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D);
+    cosA = Math.max(-1, Math.min(1, cosA));
+    const a1 = Math.acos(cosA);
+    const parentA = worldOf(bones[ch.a].parent).a;
+    const dirU = angT - ch.sign * a1;
+    bones[ch.a].angle = dirU - parentA - bindDir(ch.a, ch.b);
+    const el = worldOf(ch.b);
+    const dirF = Math.atan2(ty - el.y, tx - el.x);
+    bones[ch.b].angle = dirF - worldOf(ch.a).a - bindDir(ch.b, endId);
+  }
+
   function drawBones() {
     if (!showBones) return;
     fctx.save();
@@ -204,7 +263,10 @@
       fctx.fillStyle = "#222";
       fctx.fillRect(0, 0, W, H);
     }
-    if (ready) DRAW.forEach(drawPart);
+    if (ready) {
+      DRAW.forEach(drawPart);
+      drawJointCaps();
+    }
     drawBones();
     vctx.clearRect(0, 0, view.width, view.height);
     vctx.drawImage(full, 0, 0, view.width, view.height);
@@ -293,16 +355,16 @@
     if (drag.id === "hip") {
       rootX += p.x - drag.x;
       rootY += p.y - drag.y;
-      drag.x = p.x;
-      drag.y = p.y;
+    } else if (IK[drag.id]) {
+      ikTo(drag.id, p.x, p.y);
     } else {
       const w = worldOf(drag.id);
       const a1 = Math.atan2(drag.y - w.y, drag.x - w.x);
       const a2 = Math.atan2(p.y - w.y, p.x - w.x);
       bones[drag.id].angle += a2 - a1;
-      drag.x = p.x;
-      drag.y = p.y;
     }
+    drag.x = p.x;
+    drag.y = p.y;
     maybeAuto();
     render();
   });
